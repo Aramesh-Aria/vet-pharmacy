@@ -144,14 +144,19 @@ Deployed on RunFlare directly from the git repo — no Docker, no Procfile.
   from `/public/` per RunFlare's Django docs
   (`STATIC_ROOT=/app/public/static`, `MEDIA_ROOT=/app/public/media`); the disk
   keeps uploaded media across deploys.
-- **Start command** — because that disk mounts at **runtime**, run `migrate` and
-  `collectstatic` there rather than only at build time:
+- **Initial command (دستور اولیه)** — RunFlare starts the server itself
+  (nginx + Django under supervisor); it does not take a gunicorn start command.
+  Put `migrate` and `collectstatic` in the **دستور اولیه** field on the Django
+  service's details page so they run on every deploy/restart, after the disk is
+  mounted:
 
   ```
-  python manage.py migrate --noinput && \
-  python manage.py collectstatic --noinput && \
-  gunicorn config.wsgi:application --bind 0.0.0.0:8000
+  python manage.py migrate --noinput && python manage.py collectstatic --noinput
   ```
+
+  Without `migrate`, every page except `/healthz` returns 500 (no tables);
+  without `collectstatic`, the log warns `No directory at: /app/public/static/`
+  and pages render unstyled.
 
 - **Env** — `DJANGO_SETTINGS_MODULE=config.settings.prod`, `DEBUG=False`,
   `SECRET_KEY`, `DATABASE_URL`, `ALLOWED_HOSTS`. `CSRF_TRUSTED_ORIGINS` defaults

@@ -49,7 +49,8 @@ Use the glossary in `CONTEXT.md` for domain terms. Say Owner (not client/user), 
 ## Deployment (RunFlare, from git, no Docker)
 
 - Uses `config.settings.prod` with PostgreSQL via `DATABASE_URL`.
-- A disk is mounted at `/app/public`. Static and media are served from `/public/static/` and `/public/media/`, so `migrate` and `collectstatic` run in the start command before `gunicorn config.wsgi:application`.
+- RunFlare runs the server itself (supervisor + nginx + Django `runserver`); there is no gunicorn start command. `migrate --noinput && collectstatic --noinput` go in the service's **دستور اولیه** (initial command) field, which runs on every deploy/restart.
+- A disk is mounted at `/app/public`. Static and media are served from `/public/static/` and `/public/media/`. If you see `No directory at: /app/public/static/`, collectstatic never ran. If every page except `/healthz` returns 500 (`no such table`), migrate never ran.
 - TLS is terminated at the edge, so `SECURE_SSL_REDIRECT` must stay off. Turning it on causes a redirect loop.
 - Static storage is non-manifest so filenames stay stable.
 - Env vars that hold dotted backend paths (`SMS_BACKEND`, `PAYMENTS_BACKEND`, `PAYMENTS_ONLINE_BACKEND`) must use the `apps.` prefix.
