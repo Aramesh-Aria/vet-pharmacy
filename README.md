@@ -212,7 +212,12 @@ have no automated tests.
 
 ## License
 
-Proprietary — all rights reserved.
+Copyright (c) 2026 Aria Aramesh
+All rights reserved.
+
+Unauthorized copying, distribution,
+or commercial use of this software
+is prohibited without prior written permission.
 
 ## Contact
 
